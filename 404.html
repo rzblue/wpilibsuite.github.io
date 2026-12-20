@@ -65,11 +65,15 @@
   <link rel="icon" href="https://raw.githubusercontent.com/wpilibsuite/branding/main/export/svg/wpilib-icon.svg" sizes="any" type="image/svg+xml">
   <link rel="apple-touch-icon" href="https://raw.githubusercontent.com/wpilibsuite/branding/main/export/png/wpilib-icon-256.png"/>
   <script>
+    // Split the path into non-empty segments, so duplicate slashes are ignored.
+    function pathSegments(pathname) {
+      return pathname.split('/').filter(Boolean);
+    }
     // Send legacy /allwpilib/docs/beta/... to /allwpilib/docs/2027/...
     var legacyRedirects = {
       '/allwpilib/docs/beta': '/allwpilib/docs/2027'
     };
-    var path = window.location.pathname;
+    var path = '/' + pathSegments(window.location.pathname).join('/');
     for (var legacyPath in legacyRedirects) {
       if (path === legacyPath || path.indexOf(legacyPath + '/') === 0) {
         var newPath = legacyRedirects[legacyPath] + path.substring(legacyPath.length);
@@ -99,35 +103,28 @@
   <script>
     // Point API doc 404s at the docs for their version and language.
     // If the language segment is missing or not a real language, fall back to the main landing page.
-    var docsMatch = window.location.pathname.match(/^\/allwpilib\/docs\/(beta|release|development|2027)(?:\/([^\/]+))?(\/|$)/);
-    if (docsMatch) {
-      var version = docsMatch[1];
-      var lang = docsMatch[2];
-      var linkVersion = "";
-      switch (docsMatch[1]) {
+    var [root, docs, version, lang] = pathSegments(window.location.pathname);
+    if (root === 'allwpilib' && docs === 'docs' && version && (lang === 'java' || lang === 'cpp')) {
+      var versionLabel = '';
+      switch (version) {
         case 'beta':
           version = '2027';
-          linkVersion = '2027 ';
+          versionLabel = '2027 ';
           break;
         case 'release':
-          linkVersion = 'release ';
+          versionLabel = 'release ';
           break;
         case 'development':
-          linkVersion = 'development ';
+          versionLabel = 'development ';
           break;
         default:
-          linkVersion = version + ' ';
+          versionLabel = version + ' ';
           break;
       }
+      var langLabel = lang === 'cpp' ? 'C++' : 'Java';
       var homeLink = document.getElementById('home-link');
-      if (lang === 'java' || lang === 'cpp') {
-        var langLabel = lang === 'cpp' ? 'C++' : 'Java';
-        homeLink.href = '/allwpilib/docs/' + version + '/' + lang + '/';
-        homeLink.textContent = 'Back to ' + linkVersion + langLabel + ' API docs';
-      } else {
-        homeLink.href = '/';
-        homeLink.textContent = 'Back to homepage';
-      }
+      homeLink.href = '/allwpilib/docs/' + version + '/' + lang + '/';
+      homeLink.textContent = 'Back to ' + versionLabel + langLabel + ' API docs';
     }
   </script>
 </body>
