@@ -97,10 +97,12 @@
     </div>
   </div>
   <script>
-    // Point API doc 404s at the docs landing page for their version
-    var docsMatch = window.location.pathname.match(/^\/allwpilib\/docs\/(beta|release|development|2027)(\/|$)/);
+    // Point API doc 404s at the docs for their version and language.
+    // If the language segment is missing or not a real language, fall back to the main landing page.
+    var docsMatch = window.location.pathname.match(/^\/allwpilib\/docs\/(beta|release|development|2027)(?:\/([^\/]+))?(\/|$)/);
     if (docsMatch) {
       var version = docsMatch[1];
+      var lang = docsMatch[2];
       var linkVersion = "";
       switch (docsMatch[1]) {
         case 'beta':
@@ -118,8 +120,14 @@
           break;
       }
       var homeLink = document.getElementById('home-link');
-      homeLink.href = '/allwpilib/docs/' + version;
-      homeLink.textContent = 'Back to ' + linkVersion + 'API docs';
+      if (lang === 'java' || lang === 'cpp') {
+        var langLabel = lang === 'cpp' ? 'C++' : 'Java';
+        homeLink.href = '/allwpilib/docs/' + version + '/' + lang + '/';
+        homeLink.textContent = 'Back to ' + linkVersion + langLabel + ' API docs';
+      } else {
+        homeLink.href = '/';
+        homeLink.textContent = 'Back to homepage';
+      }
     }
   </script>
 </body>
