@@ -73,7 +73,11 @@
     var legacyRedirects = {
       '/allwpilib/docs/beta': '/allwpilib/docs/2027'
     };
-    var path = '/' + pathSegments(window.location.pathname).join('/');
+    const pathname = window.location.pathname;
+    var path = '/' + pathSegments(pathname).join('/');
+    if (pathname.length > 1 && pathname.endsWith('/')) {
+      path += '/';
+    }
     for (var legacyPath in legacyRedirects) {
       if (path === legacyPath || path.indexOf(legacyPath + '/') === 0) {
         var newPath = legacyRedirects[legacyPath] + path.substring(legacyPath.length);
